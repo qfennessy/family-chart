@@ -6,6 +6,7 @@ import { plusIcon } from "../icons"
 import { TreeDatum } from "../../types/treeData"
 import { CardDim } from "./templates"
 import { Store } from "../../types/store"
+import { createSvgElement } from "./utils"
 
 // todo: remove store from props
 interface CardSvgProps {
@@ -47,7 +48,19 @@ export default function CardSvg(props: CardSvgProps) {
       card_dim: {w:220,h:70,text_x:75,text_y:15,img_w:60,img_h:60,img_x:5,img_y:5}
     }
     const card_dim = Object.assign({}, default_props.card_dim, props?.card_dim || {})
-    return Object.assign({}, default_props, props || {}, {card_dim}) as CardSvgProps
+    const merged_props = Object.assign({}, default_props) as CardSvgProps
+
+    if (props) {
+      for (const key in props) {
+        const value = props[key as keyof CardSvgProps]
+        if (typeof value !== "undefined") {
+          ;(merged_props as any)[key] = value
+        }
+      }
+    }
+
+    merged_props.card_dim = card_dim
+    return merged_props
   }
 
   function renderNewRelCard(container: HTMLElement, d: TreeDatum, gender_class: string) {
@@ -156,8 +169,10 @@ export default function CardSvg(props: CardSvgProps) {
     current?.remove()
     const image = cardElements.cardImage(d, props)
     if (!image) return
-    if (image instanceof SVGElement) image.dataset.imageKey = image_key
-    if (image instanceof SVGElement) image.dataset.f3Reusable = 'true'
+    if (image instanceof SVGElement) {
+      image.dataset.imageKey = image_key
+      image.dataset.f3Reusable = 'true'
+    }
     appendElement(image, card)
   }
 
@@ -170,14 +185,6 @@ export default function CardSvg(props: CardSvgProps) {
     if (!mini_tree) return
     if (mini_tree instanceof SVGElement) mini_tree.dataset.f3Reusable = 'true'
     appendElement(mini_tree, card, true)
-  }
-
-  function createSvgElement(template: string) {
-    const wrapper = document.createElementNS("http://www.w3.org/2000/svg", 'g')
-    wrapper.innerHTML = template.trim()
-    const first = wrapper.firstElementChild
-    if (!first) throw new Error('Template did not produce an SVG element')
-    return first as SVGElement
   }
 
   function getGenderClass(d: TreeDatum) {

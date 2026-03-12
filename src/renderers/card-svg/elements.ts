@@ -9,6 +9,7 @@ import {
 import { Store } from "../../types/store"
 import { TreeDatum } from "../../types/treeData"
 import { CardDim } from "./templates"
+import { createSvgElement } from "./utils"
 
 const CardElements = {
   miniTree,
@@ -23,7 +24,7 @@ function miniTree(d: TreeDatum, props: {card_dim: CardDim, onMiniTreeClick?: (e:
   if (d.data.to_add) return
   const card_dim = props.card_dim;
   if (d.all_rels_displayed) return
-  const g = createElement(MiniTree({d,card_dim}).template)
+  const g = createSvgElement(MiniTree({d,card_dim}).template)
   d3.select(g).on("click", function (e) {
     e.stopPropagation();
     if (props.onMiniTreeClick) props.onMiniTreeClick.call(this, e, d)
@@ -47,19 +48,11 @@ function cardBody(d: TreeDatum, props: {card_dim: CardDim, onCardClick: (e: Mous
 function cardImage(d: TreeDatum, props: {card_dim: CardDim, store: Store}) {
   if (d.data.to_add) return
   const card_dim = props.card_dim;
-  return createElement(CardImage({d, image: d.data.data.avatar || null, card_dim, maleIcon: undefined, femaleIcon: undefined}).template)
+  return createSvgElement(CardImage({d, image: d.data.data.avatar || null, card_dim, maleIcon: undefined, femaleIcon: undefined}).template)
 }
 
 export function appendElement(el_maybe: Element, parent: Element, is_first: boolean = false) {
   if (!el_maybe) return
   if (is_first) parent.insertBefore(el_maybe, parent.firstChild)
   else parent.appendChild(el_maybe)
-}
-
-function createElement(template: string) {
-  const g = document.createElementNS("http://www.w3.org/2000/svg", 'g')
-  g.innerHTML = template.trim()
-  const first = g.firstElementChild
-  if (!first) throw new Error('Template did not produce an SVG element')
-  return first
 }
