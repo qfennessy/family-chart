@@ -69,6 +69,7 @@ export default function CardSvg(props: CardSvgProps) {
   }
 
   function renderPersonCard(container: HTMLElement, d: TreeDatum, gender_class: string) {
+    cleanupContainer(container)
     const card = ensureCard(container, d, gender_class)
     const inner = ensureCardInner(card)
     const is_large_tree = shouldUseLargeTreeMode(container)
@@ -120,24 +121,33 @@ export default function CardSvg(props: CardSvgProps) {
       card.appendChild(inner)
     }
     inner.setAttribute('clip-path', 'url(#card_clip)')
+    inner.dataset.f3Reusable = 'true'
     return inner
   }
 
   function cleanupCard(card: SVGGElement) {
+    // Reused subtrees opt into persistence with data-f3-reusable so future
+    // extensions only need to mark themselves instead of editing a whitelist.
     Array.from(card.children).forEach(el => {
       if (!(el instanceof SVGElement)) return
-      if (
-        el.classList.contains('card-inner') ||
-        el.classList.contains('card-outline') ||
-        el.classList.contains('card_image') ||
-        el.classList.contains('card_family_tree')
-      ) return
+      if (el.dataset.f3Reusable === 'true') return
       el.remove()
+    })
+  }
+
+  function cleanupContainer(container: HTMLElement) {
+    // Preserve the reused card shell while restoring the old behavior for any
+    // direct children appended by onCardUpdate callbacks.
+    Array.from(container.children).forEach(child => {
+      if (!(child instanceof SVGElement)) return
+      if (child.classList.contains('card')) return
+      child.remove()
     })
   }
 
   function syncOutline(card: SVGGElement, d: TreeDatum) {
     const outline = createSvgElement(CardBodyOutline({d, card_dim, is_new: !!d.data.to_add}).template)
+    outline.dataset.f3Reusable = 'true'
     const current = card.querySelector('.card-outline')
     const inner = ensureCardInner(card)
 
@@ -159,6 +169,7 @@ export default function CardSvg(props: CardSvgProps) {
     const image = cardElements.cardImage(d, props)
     if (!image) return
     if (image instanceof SVGElement) image.dataset.imageKey = image_key
+    if (image instanceof SVGElement) image.dataset.f3Reusable = 'true'
     appendElement(image, card)
   }
 
@@ -169,6 +180,7 @@ export default function CardSvg(props: CardSvgProps) {
 
     const mini_tree = cardElements.miniTree(d, props)
     if (!mini_tree) return
+    if (mini_tree instanceof SVGElement) mini_tree.dataset.f3Reusable = 'true'
     appendElement(mini_tree, card, true)
   }
 
