@@ -27,6 +27,9 @@ interface CardSvgProps {
 export default function CardSvg(props: CardSvgProps) {
   props = setupProps(props);
   setupCardSvgDefs(props.svg, props.card_dim)
+  let cached_cards_view: Element | null = null
+  let cached_card_count = ""
+  let cached_large_tree_mode = false
 
   return function (this: HTMLElement, d: TreeDatum) {
     const gender_class = d.data.data.gender === 'M' ? 'card-male' : d.data.data.gender === 'F' ? 'card-female' : 'card-genderless'
@@ -81,7 +84,18 @@ export default function CardSvg(props: CardSvgProps) {
     if (!props.large_tree_mode) return false
     const cards_view = container.parentElement
     if (!cards_view) return false
-    return cards_view.childElementCount >= (props.large_tree_threshold || 0)
+    const card_count = cards_view.getAttribute("data-card-count") || ""
+
+    if (cached_cards_view !== cards_view || cached_card_count !== card_count) {
+      cached_cards_view = cards_view
+      cached_card_count = card_count
+
+      const parsed_count = Number.parseInt(card_count, 10)
+      cached_large_tree_mode =
+        Number.isFinite(parsed_count) && parsed_count >= (props.large_tree_threshold ?? 30)
+    }
+
+    return cached_large_tree_mode
   }
 }
 

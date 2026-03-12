@@ -6,9 +6,12 @@ import { ViewProps } from "./view"
 import { TreeDatum } from "../types/treeData"
 
 export default function updateCardsSvg(svg: SVGElement, tree: Tree, Card: any, props: ViewProps = {}) {
-  const card = d3
+  const cards_view = d3
     .select(svg)
     .select(".cards_view")
+    .attr("data-card-count", tree.data.length)
+
+  const card = cards_view
     .selectAll<SVGGElement, TreeDatum>("g.card_cont")
     .data(tree.data, d => (d as TreeDatum).data.id)
 
