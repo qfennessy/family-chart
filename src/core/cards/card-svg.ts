@@ -16,6 +16,8 @@ export class CardSvg {
   card_display: any
   mini_tree: boolean
   link_break: boolean
+  large_tree_mode: boolean
+  large_tree_threshold: number
   onCardClick: (e: MouseEvent, d: TreeDatum) => void
   onCardUpdate: ((d: TreeDatum) => void) | undefined
 
@@ -27,6 +29,8 @@ export class CardSvg {
     this.card_display = []
     this.mini_tree = true
     this.link_break = false
+    this.large_tree_mode = false
+    this.large_tree_threshold = 30
     this.onCardClick = this.onCardClickDefault.bind(this)
     
     return this
@@ -40,6 +44,8 @@ export class CardSvg {
       card_display: this.card_display,
       mini_tree: this.mini_tree,
       link_break: this.link_break,
+      large_tree_mode: this.large_tree_mode,
+      large_tree_threshold: this.large_tree_threshold,
       onCardClick: this.onCardClick,
       onCardUpdate: this.onCardUpdate
     })
@@ -90,6 +96,18 @@ export class CardSvg {
   setLinkBreak(link_break: CardSvg['link_break']) {
     this.link_break = link_break
   
+    return this
+  }
+
+  setLargeTreeMode(large_tree_mode: CardSvg['large_tree_mode']) {
+    this.large_tree_mode = large_tree_mode
+
+    return this
+  }
+
+  setLargeTreeThreshold(large_tree_threshold: CardSvg['large_tree_threshold']) {
+    this.large_tree_threshold = large_tree_threshold
+
     return this
   }
   

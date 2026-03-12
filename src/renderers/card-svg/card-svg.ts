@@ -17,6 +17,8 @@ interface CardSvgProps {
   img?: boolean
   mini_tree?: boolean
   link_break?: boolean
+  large_tree_mode?: boolean
+  large_tree_threshold?: number
   onMiniTreeClick?: (e: MouseEvent, d: TreeDatum) => void
   onLineBreakClick?: (e: MouseEvent, d: TreeDatum) => void
   onCardUpdate?: (d: TreeDatum) => void
@@ -51,11 +53,12 @@ export default function CardSvg(props: CardSvgProps) {
       .attr('transform', `translate(-1,2)scale(${card_dim.img_h/22})`)
       .html(plusIcon())
     } else {
+      const is_large_tree = shouldUseLargeTreeMode(this)
       appendTemplate(CardBodyOutline({d,card_dim,is_new:d.data.to_add}).template, card.node()!, true)
       appendTemplate(CardBody({d,card_dim,card_display: props.card_display}).template, this.querySelector('.card-inner')!, false)
 
-      if (props.img) appendElement(cardElements.cardImage(d, props)!, this.querySelector('.card')!)
-      if (props.mini_tree) appendElement(cardElements.miniTree(d, props)!, this.querySelector('.card')!, true)
+      if (!is_large_tree && props.img) appendElement(cardElements.cardImage(d, props)!, this.querySelector('.card')!)
+      if (!is_large_tree && props.mini_tree) appendElement(cardElements.miniTree(d, props)!, this.querySelector('.card')!, true)
     }
 
     if (props.onCardUpdate) props.onCardUpdate.call(this, d)
@@ -66,13 +69,19 @@ export default function CardSvg(props: CardSvgProps) {
       img: true,
       mini_tree: true,
       link_break: false,
+      large_tree_mode: false,
+      large_tree_threshold: 30,
       card_dim: {w:220,h:70,text_x:75,text_y:15,img_w:60,img_h:60,img_x:5,img_y:5}
     }
-    if (!props) props = {} as CardSvgProps
-    for (const k in default_props) {
-      if (typeof props[k as keyof CardSvgProps] === 'undefined') props[k as keyof CardSvgProps] = default_props[k as keyof typeof default_props] as any
-    }
-    return props
+    const card_dim = Object.assign({}, default_props.card_dim, props?.card_dim || {})
+    return Object.assign({}, default_props, props || {}, {card_dim}) as CardSvgProps
+  }
+
+  function shouldUseLargeTreeMode(container: HTMLElement) {
+    if (!props.large_tree_mode) return false
+    const cards_view = container.parentElement
+    if (!cards_view) return false
+    return cards_view.childElementCount >= (props.large_tree_threshold || 0)
   }
 }
 
